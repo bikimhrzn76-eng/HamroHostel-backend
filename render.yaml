@@ -1,0 +1,65 @@
+# Render Blueprint: New > Blueprint, then pick this repository.
+databases:
+  - name: hamrohostel-db
+    plan: free
+
+services:
+  - type: web
+    name: hamrohostel-api
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: bash build.sh
+    startCommand: gunicorn hamro.wsgi:application
+    healthCheckPath: /healthz/
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7
+      - key: DJANGO_DEBUG
+        value: "0"
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: hamrohostel-db
+          property: connectionString
+      - key: DJANGO_ALLOWED_HOSTS   # your Netlify domain, e.g. hamrohostels.netlify.app
+        sync: false
+      - key: DJANGO_SUPERUSER_PHONE # optional: creates the platform admin on deploy
+        sync: false
+      - key: DJANGO_SUPERUSER_FULL_NAME
+        sync: false
+      - key: DJANGO_SUPERUSER_PASSWORD
+        sync: false
+      # Uploaded documents. Render's disk is temporary, so use private S3-compatible storage (R2, Backblaze B2, S3...).
+      - key: S3_BUCKET
+        sync: false
+      - key: S3_ENDPOINT_URL
+        sync: false
+      - key: S3_ACCESS_KEY
+        sync: false
+      - key: S3_SECRET_KEY
+        sync: false
+      # Owners can submit without verifying their mobile and email for now. Set to "1" to require 6-digit codes again.
+      - key: REQUIRE_CONTACT_VERIFICATION
+        value: "0"
+      # Optional. Lets the owner's AI assistant answer any typed question (paid, per use). Leave empty for built-in answers only.
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      # One-time codes. SMS goes through Twilio and email through SendGrid (Twilio's email product).
+      - key: SMS_BACKEND
+        value: twilio
+      - key: TWILIO_ACCOUNT_SID     # starts with AC
+        sync: false
+      - key: TWILIO_AUTH_TOKEN      # Twilio Console home page, under Account Info
+        sync: false
+      - key: TWILIO_FROM            # your pre-registered alphanumeric sender ID for Nepal
+        sync: false
+      - key: EMAIL_PROVIDER
+        value: sendgrid
+      - key: SENDGRID_API_KEY       # starts with SG.
+        sync: false
+      - key: SENDGRID_FROM_EMAIL    # a sender verified in SendGrid
+        sync: false
+      - key: SENDGRID_FROM_NAME
+        value: HamroHostel
